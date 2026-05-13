@@ -1,0 +1,30 @@
+body.superstyle { 
+    background: #FFD90F; 
+    border: 10px solid #000; 
+    box-shadow: 15px 15px 0px #e21f26; 
+    padding: 40px; 
+    margin: 40px; 
+    font-family: Georgia, serif; 
+}
+
+body {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    line-height: 1.6;
+    font-size: 18px;
+    background-color: #e1f5fe;
+    margin: 40px;
+}
+
+img {
+    width: 200px;
+    border-radius: 10px;
+}
+
+h1 {
+    color: #2c3e50;
+}
+
+.label {
+    font-weight: bold;
+}
+ 

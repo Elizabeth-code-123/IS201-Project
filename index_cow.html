@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cow Runner</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #87ceeb;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: linear-gradient(#87ceeb 70%, #7cfc00 70%);
+      border-bottom: 5px solid #654321;
+    }
+
+    #score {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 28px;
+      color: white;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px black;
+    }
+
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 48px;
+      color: white;
+      text-align: center;
+      display: none;
+      text-shadow: 3px 3px 5px black;
+    }
+
+    #gameOver button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+
+<div id="gameOver">
+  <div>Game Over</div>
+  <button onclick="restartGame()">Restart</button>
+</div>
+
+<canvas id="gameCanvas" width="1000" height="400"></canvas>
+
+<script>
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const scoreDisplay = document.getElementById('score');
+  const gameOverScreen = document.getElementById('gameOver');
+
+  let gameSpeed = 7;
+  let gravity = 0.8;
+  let score = 0;
+  let gameRunning = true;
+
+  const cow = {
+    x: 120,
+    y: 240,
+    width: 140,
+    height: 90,
+    velocityY: 0,
+    jumpForce: -17,
+    grounded: true,
+    legOffset: 0
+  };
+
+  let obstacles = [];
+
+  function createObstacle() {
+    obstacles.push({
+      x: canvas.width,
+      y: 240,
+      width: 45,
+      height: 100,
+      armOffset: Math.random() * 10
+    });
+  }
+
+  setInterval(() => {
+    if (gameRunning) {
+      createObstacle();
+    }
+  }, 1700);
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.code === 'Space' || e.code === 'ArrowUp') && cow.grounded) {
+      cow.velocityY = cow.jumpForce;
+      cow.grounded = false;
+    }
+  });
+
+  function drawCow() {
+    cow.legOffset += 0.2;
+
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 60, cow.y + 45, 60, 40, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'black';
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 40, cow.y + 40, 18, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 75, cow.y + 60, 14, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 90, cow.y + 25, 16, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 120, cow.y + 35, 30, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffb6c1';
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 132, cow.y + 45, 16, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'black';
+    ctx.beginPath();
+    ctx.arc(cow.x + 118, cow.y + 28, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cow.x + 132, cow.y + 28, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#dcdcdc';
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 105, cow.y + 18, 8, 14, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(cow.x + 140, cow.y + 18, 8, 14, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f5deb3';
+    ctx.fillRect(cow.x + 108, cow.y + 5, 4, 10);
+    ctx.fillRect(cow.x + 136, cow.y + 5, 4, 10);
+
+    ctx.strokeStyle = 'black';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cow.x + 5, cow.y + 35);
+    ctx.lineTo(cow.x - 15, cow.y + 15);
+    ctx.stroke();
+
+    const legMove = Math.sin(cow.legOffset) * 5;
+
+    ctx.fillStyle = '#222';
+
+    ctx.fillRect(cow.x + 25, cow.y + 70 + legMove, 10, 30);
+    ctx.fillRect(cow.x + 50, cow.y + 70 - legMove, 10, 30);
+    ctx.fillRect(cow.x + 80, cow.y + 70 + legMove, 10, 30);
+    ctx.fillRect(cow.x + 105, cow.y + 70 - legMove, 10, 30);
+  }
+
+  function drawObstacles() {
+    obstacles.forEach((person) => {
+      ctx.fillStyle = '#f4c28b';
+      ctx.beginPath();
+      ctx.arc(person.x + 22, person.y + 15, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#4169e1';
+      ctx.fillRect(person.x + 10, person.y + 28, 25, 40);
+
+      ctx.strokeStyle = '#f4c28b';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(person.x + 10, person.y + 38);
+      ctx.lineTo(person.x - 5, person.y + 50 + person.armOffset);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(person.x + 35, person.y + 38);
+      ctx.lineTo(person.x + 50, person.y + 50 - person.armOffset);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = 6;
+
+      ctx.beginPath();
+      ctx.moveTo(person.x + 16, person.y + 68);
+      ctx.lineTo(person.x + 12, person.y + 98);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(person.x + 30, person.y + 68);
+      ctx.lineTo(person.x + 34, person.y + 98);
+      ctx.stroke();
+    });
+  }
+
+  function update() {
+    if (!gameRunning) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.arc(200, 70, 30, 0, Math.PI * 2);
+    ctx.arc(230, 70, 25, 0, Math.PI * 2);
+    ctx.arc(260, 70, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(700, 90, 25, 0, Math.PI * 2);
+    ctx.arc(730, 90, 20, 0, Math.PI * 2);
+    ctx.arc(755, 90, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#654321';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 340);
+    ctx.lineTo(canvas.width, 340);
+    ctx.stroke();
+
+    ctx.fillStyle = '#32cd32';
+    ctx.fillRect(0, 340, canvas.width, 60);
+
+    cow.velocityY += gravity;
+    cow.y += cow.velocityY;
+
+    if (cow.y >= 240) {
+      cow.y = 240;
+      cow.velocityY = 0;
+      cow.grounded = true;
+    }
+
+    obstacles.forEach((obstacle) => {
+      obstacle.x -= gameSpeed;
+    });
+
+    obstacles = obstacles.filter((obstacle) => obstacle.x + obstacle.width > 0);
+
+    obstacles.forEach((obstacle) => {
+      if (
+        cow.x + 20 < obstacle.x + obstacle.width &&
+        cow.x + cow.width - 20 > obstacle.x &&
+        cow.y + 10 < obstacle.y + obstacle.height &&
+        cow.y + cow.height > obstacle.y
+      ) {
+        endGame();
+      }
+    });
+
+    score += 1;
+    scoreDisplay.innerText = `Score: ${score}`;
+
+    if (score % 500 === 0) {
+      gameSpeed += 0.5;
+    }
+
+    drawCow();
+    drawObstacles();
+
+    requestAnimationFrame(update);
+  }
+
+  function endGame() {
+    gameRunning = false;
+    gameOverScreen.style.display = 'block';
+  }
+
+  function restartGame() {
+    obstacles = [];
+    score = 0;
+    gameSpeed = 7;
+
+    cow.y = 240;
+    cow.velocityY = 0;
+    cow.grounded = true;
+
+    gameRunning = true;
+    gameOverScreen.style.display = 'none';
+
+    update();
+  }
+
+  update();
+</script>
+
+</body>
+</html>
+INSTRUCTIONS: Use the "Space Bar" to jump
